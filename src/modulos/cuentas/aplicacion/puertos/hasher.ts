@@ -1,6 +1,10 @@
-export const HASHER = Symbol('HASHER');
+export const HASHER = Symbol('Hasher');
 
 export interface Hasher {
-  hash(valor: string): Promise<string>;
-  verificar(hash: string, valor: string): Promise<boolean>;
+  hash(password: string): Promise<string>;
+
+  verify(
+    hash: string,
+    password: string
+  ): Promise<boolean>;
 }

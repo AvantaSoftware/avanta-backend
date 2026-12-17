@@ -1,1 +1,5 @@
-// TODO: Definir roles y sus valores tras la decisión de autorización del equipo.
+export enum Role {
+  ADMIN = 'ADMIN',
+  CLIENT = 'CLIENT',
+  SUPERVISOR = 'SUPERVISOR'
+}

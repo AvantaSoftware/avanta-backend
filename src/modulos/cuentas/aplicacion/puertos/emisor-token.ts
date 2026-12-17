@@ -1,5 +1,7 @@
-export const EMISOR_TOKEN = Symbol('EMISOR_TOKEN');
+import { Role } from "../../dominio/rol";
+
+export const EMISOR_TOKEN = Symbol('EmisorToken');
 
 export interface EmisorToken {
-  emitir(claims: Readonly<Record<string, unknown>>): Promise<string>;
+  emitir(accountId: string, role: Role): Promise<string>;
 }
