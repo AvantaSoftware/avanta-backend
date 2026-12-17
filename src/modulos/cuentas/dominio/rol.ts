@@ -1,0 +1,1 @@
+// TODO: Definir roles y sus valores tras la decisión de autorización del equipo.

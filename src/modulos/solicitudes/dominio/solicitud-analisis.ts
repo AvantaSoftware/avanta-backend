@@ -1,0 +1,1 @@
+// TODO: Definir la entidad y estados tras aprobar el modelo del equipo.

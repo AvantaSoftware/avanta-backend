@@ -1,0 +1,1 @@
+// TODO: Definir la entidad y sus invariantes tras aprobar el modelo.

@@ -1,0 +1,1 @@
+// TODO: Definir el objeto de valor cuando se apruebe su semántica.

@@ -1,0 +1,1 @@
+// TODO: Definir la entidad cuando el modelo de dominio esté aprobado.

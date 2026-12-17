@@ -1,0 +1,1 @@
+// TODO: Definir el objeto de valor sin anticipar niveles ni reglas de riesgo.
