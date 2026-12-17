@@ -2,6 +2,7 @@ import { Inject, Injectable, type OnApplicationShutdown, type Provider } from '@
 import { ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
+import * as schema from './schema';
 
 export const DRIZZLE_DB = Symbol('DRIZZLE_DB');
 const PG_POOL = Symbol('PG_POOL');
@@ -16,7 +17,7 @@ const pgPoolProvider: Provider = {
 export const drizzleProvider: Provider = {
   provide: DRIZZLE_DB,
   inject: [PG_POOL],
-  useFactory: (pool: Pool) => drizzle(pool),
+  useFactory: (pool: Pool) => drizzle(pool, { schema }),
 };
 
 @Injectable()

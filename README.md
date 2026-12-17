@@ -20,11 +20,11 @@ Con Node.js, compila primero y ejecuta `npm run start:node`. Copia `.env.example
 
 Cada capacidad mantiene dominio, aplicación e infraestructura. La aplicación define puertos identificados con `Symbol`; los módulos de capacidad son sus composition roots. El dominio no importa dependencias externas y ESLint comprueba esa frontera y prohíbe importaciones de infraestructura desde aplicación.
 
-Los controladores no exponen rutas de negocio. Los casos de uso, modelos, DTO y adaptadores Drizzle/JWT/Argon2 permanecen pendientes de contratos aprobados. Los adaptadores en memoria no se registran en runtime.
+El módulo `accounts` expone `POST /accounts` para registrar cuentas. Valida nombre, correo y contraseña, normaliza el correo, guarda el hash Argon2id y devuelve la cuenta sin el hash junto con un JWT de 15 minutos. El correo debe ser único y las cuentas nuevas reciben el rol `CLIENT`.
 
 ## Datos y servicios
 
-No se incluyen tablas ni migraciones: deben esperar al modelo aprobado. NestJS solo deberá escribir en `usuario`, `contrato_seguido` y `solicitud_analisis`; las tablas del pipeline son de solo lectura. El rol de conexión de NestJS debe recibir permisos limitados por separado del rol de ingesta.
+La tabla `account` contiene las cuentas registradas; su esquema y migración se gestionan con Drizzle. NestJS solo deberá escribir en `account`, `contrato_seguido` y `solicitud_analisis`; las tablas del pipeline son de solo lectura. El rol de conexión de NestJS debe recibir permisos limitados por separado del rol de ingesta.
 
 Redis está preparado como dependencia de caché, sin sesiones. La clave de ficha será `ficha:{id}:v{ultima_ejecucion}`; la política de expiración y el provider Redis quedan pendientes de decisión.
 
@@ -32,8 +32,7 @@ Docker Compose incluye PostgreSQL y Redis locales. El usuario bootstrap de Postg
 
 ## Decisiones pendientes
 
-- Modelo de datos, entidades, invariantes y reglas RN-01 a RN-06.
-- Claims, algoritmo, expiración y transporte de JWT; roles, permisos y política de autorización.
+- Reglas RN-01 a RN-06, roles, permisos y política de autorización.
 - Parámetros de Argon2id y límites de rate limiting.
 - Política de expiración de caché y registro del provider Redis.
 - Formato de errores HTTP y contratos de DTO.

@@ -1,2 +1,1 @@
-// TODO: Añadir el esquema solo después de recibir el modelo aprobado.
-export {};
+export * from '../../../modulos/accounts/infrastructure/persistence/account.schema';
