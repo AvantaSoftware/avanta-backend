@@ -56,7 +56,7 @@ Los datos iniciales usan las bandas provisionales de la [guía del frontend](htt
 - `bash scripts/ensayar-restauracion.sh <contenedor-postgres> [admin]`: respalda `avanta_product`, la restaura en un contenedor desechable y compara filas y permisos. No cubre MinIO.
 - `bun run scripts/verificar-red.ts`: comprueba TLS y credenciales de las API de datos y de IA. Usa `DATOS_URL`, `DATOS_TOKEN`, `IA_URL` e `IA_TOKEN`.
 
-Despliegue en producción: [docs/despliegue.md](docs/despliegue.md).
+Despliegue en producción: [docs/despliegue.md](docs/despliegue.md). El HTTPS de la API lo maneja Caddy; la misma guía detalla qué tramos no cifra.
 
 ## Decisiones pendientes
 

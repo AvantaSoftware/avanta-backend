@@ -2,6 +2,28 @@
 
 `compose.prod.yml` levanta Caddy (HTTPS), la aplicación, las migraciones, PostgreSQL y Redis. Solo Caddy publica puertos (80 y 443).
 
+## Cifrado en tránsito: Caddy
+
+El HTTPS de la API se maneja con **Caddy**, que actúa como proxy inverso delante de la aplicación (configuración en `Caddyfile`).
+
+```
+Navegador ──HTTPS──► Caddy (80 y 443) ──HTTP, red interna de Docker──► aplicación (3000)
+```
+
+- Obtiene el certificado de Let's Encrypt para `API_DOMINIO` y lo renueva solo. Necesita que el dominio apunte a la VM y que los puertos 80 y 443 estén abiertos.
+- Redirige las peticiones HTTP a HTTPS.
+- Los certificados se guardan en el volumen `caddy_data`; no lo borres, porque Let's Encrypt limita las emisiones.
+- En local y en CI usa `localhost` con un certificado propio, que el navegador no reconoce.
+
+**Lo que Caddy no cifra**
+
+| Tramo o dato | Cómo queda |
+|---|---|
+| Aplicación ↔ PostgreSQL y Redis | **Sin TLS**, dentro de una red Docker sin salida al exterior. La arquitectura v1.4 pide TLS `verify-full` para la persistencia: está pendiente |
+| Aplicación ↔ API de datos, API de IA y MinIO | No pasan por Caddy; el HTTPS lo pone cada servicio y la aplicación debe usar URL `https://` |
+| Contraseñas guardadas | Hash Argon2id en la aplicación |
+| Datos en disco y respaldos | Sin cifrado propio del proyecto |
+
 ## Preparar la VM (una vez)
 
 1. Ubuntu con 2 GB de RAM e IP estática. Añade 2 GB de swap: la imagen se compila en la VM.

@@ -27,6 +27,9 @@ for _ in $(seq 30); do
 done
 [[ "$respuesta" == '{"estado":"ok","base":"ok","redis":"ok"}' ]] || fallo "/health por HTTPS respondió: $respuesta"
 
+redireccion="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$HTTP_PORT/health")"
+[[ "$redireccion" == "308" ]] || fallo "HTTP no redirige a HTTPS (respondió $redireccion)"
+
 for servicio in postgres redis app; do
   publicados="$(docker inspect --format '{{range $p, $b := .NetworkSettings.Ports}}{{if $b}}{{$p}} {{end}}{{end}}' "$(dc ps -q "$servicio")")"
   [[ -z "${publicados// /}" ]] || fallo "$servicio publica puertos: $publicados"
