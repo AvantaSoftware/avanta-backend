@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --production --frozen-lockfile
 COPY --from=build /app/dist ./dist
+COPY drizzle ./drizzle
 
 USER bun
 EXPOSE 3000

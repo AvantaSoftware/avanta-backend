@@ -5,8 +5,22 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797521916744,
-      "tag": "0000_gray_enchantress",
+      "when": 1798495926875,
+      "tag": "0000_esquema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798495928125,
+      "tag": "0001_permisos",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798495929398,
+      "tag": "0002_datos_iniciales",
       "breakpoints": true
     }
   ]

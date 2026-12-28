@@ -1,0 +1,5 @@
+# HTTPS automático. Con un dominio real, Caddy pide el certificado a Let's Encrypt.
+{$API_DOMINIO} {
+	encode gzip
+	reverse_proxy app:3000
+}
