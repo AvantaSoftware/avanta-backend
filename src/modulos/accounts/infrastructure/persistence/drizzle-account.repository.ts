@@ -2,11 +2,30 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DRIZZLE_DB } from '../../../../compartido/db/drizzle.provider';
-import * as schema from '../../../../compartido/db/schema';
+import type * as schema from '../../../../compartido/db/schema';
 import type { Account, NewAccount } from '../../domain/account';
+import { AccountRole } from '../../domain/account-role';
 import { AccountEmailAlreadyExistsError } from '../../application/errors/account-email-already-exists.error';
 import type { AccountRepository } from '../../application/ports/account-repository';
-import { accountTable } from './account.schema';
+import { productRoleTable, productUserTable } from './product-account.schema';
+
+const productRoleCodes = {
+  [AccountRole.ADMIN]: 'admin',
+  [AccountRole.CLIENT]: 'suscriptor',
+  [AccountRole.SUPERVISOR]: 'analista',
+} satisfies Record<AccountRole, string>;
+
+const accountRolesByCode = new Map<string, AccountRole>(
+  Object.values(AccountRole).map((role) => [productRoleCodes[role], role] as const),
+);
+
+const accountColumns = {
+  id: productUserTable.id,
+  name: productUserTable.name,
+  email: productUserTable.email,
+  passwordHash: productUserTable.passwordHash,
+  createdAt: productUserTable.createdAt,
+};
 
 @Injectable()
 export class DrizzleAccountRepository implements AccountRepository {
@@ -17,43 +36,47 @@ export class DrizzleAccountRepository implements AccountRepository {
 
   async findByEmail(email: string): Promise<Account | null> {
     const [account] = await this.database
-      .select()
-      .from(accountTable)
-      .where(eq(accountTable.email, email))
+      .select({ ...accountColumns, roleCode: productRoleTable.code })
+      .from(productUserTable)
+      .innerJoin(productRoleTable, eq(productUserTable.roleId, productRoleTable.id))
+      .where(eq(productUserTable.email, email))
       .limit(1);
 
-    return account ?? null;
+    if (!account) {
+      return null;
+    }
+
+    const { roleCode, ...data } = account;
+    const role = accountRolesByCode.get(roleCode);
+    if (!role) {
+      throw new Error('The product account has an unsupported role.');
+    }
+
+    return { ...data, role };
   }
 
   async create(account: NewAccount): Promise<Account> {
-    try {
-      const [createdAccount] = await this.database
-        .insert(accountTable)
-        .values(account)
-        .returning();
+    const { role, ...data } = account;
+    const [productRole] = await this.database
+      .select({ id: productRoleTable.id })
+      .from(productRoleTable)
+      .where(eq(productRoleTable.code, productRoleCodes[role]))
+      .limit(1);
 
-      if (!createdAccount) {
-        throw new Error('The account insert did not return a created account.');
-      }
-
-      return createdAccount;
-    } catch (error) {
-      if (isEmailUniqueViolation(error)) {
-        throw new AccountEmailAlreadyExistsError();
-      }
-
-      throw error;
+    if (!productRole) {
+      throw new Error('The requested role is missing from the product catalog.');
     }
-  }
-}
 
-function isEmailUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === '23505' &&
-    'constraint' in error &&
-    error.constraint === 'account_email_unique'
-  );
+    const [createdAccount] = await this.database
+      .insert(productUserTable)
+      .values({ ...data, roleId: productRole.id })
+      .onConflictDoNothing({ target: productUserTable.email })
+      .returning(accountColumns);
+
+    if (!createdAccount) {
+      throw new AccountEmailAlreadyExistsError();
+    }
+
+    return { ...createdAccount, role };
+  }
 }

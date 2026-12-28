@@ -1,0 +1,110 @@
+# Producción (una VM). Solo Caddy publica puertos; PostgreSQL y Redis viven en una red interna.
+name: avanta
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      API_DOMINIO: ${API_DOMINIO:?Define API_DOMINIO, por ejemplo api.midominio.com}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [borde]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  app:
+    build: .
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://backend_app:${POSTGRES_APP_PASSWORD:?Define POSTGRES_APP_PASSWORD}@postgres:5432/avanta_product
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET con al menos 32 caracteres}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Define CORS_ORIGINS con la URL del frontend}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Define REDIS_PASSWORD}@redis:6379
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [borde, datos]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migraciones:
+        condition: service_completed_successfully
+
+  migraciones:
+    build: .
+    logging: *logging
+    command: ["bun", "dist/compartido/db/migrar.js"]
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://product_migrator:${POSTGRES_MIGRATOR_PASSWORD:?Define POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/avanta_product
+    networks: [datos]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: avanta_bootstrap
+      POSTGRES_PASSWORD: ${POSTGRES_BOOTSTRAP_PASSWORD:?Define POSTGRES_BOOTSTRAP_PASSWORD}
+      POSTGRES_DB: avanta_product
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD}
+      POSTGRES_MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U avanta_bootstrap -d avanta_product"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - product_data:/var/lib/postgresql/data
+      - ./product:/opt/avanta-product:ro
+      - ./product/init_local.sql:/docker-entrypoint-initdb.d/010-product.sql:ro
+    networks: [datos]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [datos]
+
+networks:
+  borde:
+  datos:
+    internal: true
+
+volumes:
+  product_data:
+  caddy_data:
+  caddy_config:

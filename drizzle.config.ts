@@ -1,14 +1,9 @@
 import { defineConfig } from 'drizzle-kit';
 
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error('DATABASE_URL es obligatorio para ejecutar Drizzle Kit.');
-}
-
+// Generar no necesita base de datos. Migrar se hace con `bun run db:migrate`.
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './src/compartido/db/schema/index.ts',
+  schema: './src/compartido/db/schema/producto.ts',
+  schemaFilter: ['producto'],
   out: './drizzle',
-  dbCredentials: { url: databaseUrl },
 });

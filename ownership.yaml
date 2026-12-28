@@ -1,0 +1,23 @@
+# Permisos de la aplicación sobre avanta_product, según el DER del 17-12.
+# Provisional: la fuente compartida será avanta-contracts/ownership.yaml (US-001).
+base: avanta_product
+esquema: producto
+escritor: avanta-backend
+rol_aplicacion: backend_app
+tablas:
+  usuario: [SELECT, INSERT, UPDATE, DELETE]
+  sesion: [SELECT, INSERT, UPDATE, DELETE]
+  contrato_seguido: [SELECT, INSERT, UPDATE, DELETE]
+  solicitud_analisis: [SELECT, INSERT, UPDATE, DELETE]
+  ficha_emitida: [SELECT, INSERT]
+  alerta_emitida: [SELECT, INSERT]
+  rol: [SELECT]
+  organizacion: [SELECT]
+  estado_solicitud: [SELECT]
+  version_reglas: [SELECT]
+  regla_alerta: [SELECT]
+  umbral_regla: [SELECT]
+  banda_riesgo: [SELECT]
+  salario_minimo: [SELECT]
+  v_ficha_emitida: [SELECT]
+  v_version_reglas_vigente: [SELECT]

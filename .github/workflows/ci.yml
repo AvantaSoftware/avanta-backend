@@ -19,3 +19,79 @@ jobs:
       - run: bun run build
       - run: bun run lint
       - run: bun test
+      - name: El esquema TypeScript no tiene cambios sin migración
+        run: |
+          bun run db:generate
+          test -z "$(git status --porcelain drizzle)"
+
+  product-schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: avanta_product
+          POSTGRES_PASSWORD: postgres-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d avanta_product -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Migrar una base vacía y verificar avanta_product
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash scripts/probar-migraciones.sh "$PG_CONTAINER" "${{ job.services.postgres.ports[5432] }}"
+      - name: Verify account repository as backend_app
+        env:
+          PRODUCT_TEST_DATABASE_URL: postgresql://backend_app:backend-local-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/avanta_product
+        run: |
+          bun run test/integration/drizzle-account.integration.ts
+          bun run test/integration/permisos.integration.ts
+      - name: Ensayar respaldo y restauración
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash scripts/ensayar-restauracion.sh "$PG_CONTAINER"
+
+  despliegue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar producción y comprobar HTTPS y puertos
+        run: bash scripts/probar-despliegue.sh
+
+  desplegar:
+    needs: [verify, product-schema, despliegue]
+    # Se activa con la variable de repositorio DEPLOY_ENABLED=true cuando exista la VM.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: produccion
+    concurrency:
+      group: produccion
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      API_DOMINIO: ${{ vars.API_DOMINIO }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/despliegue)
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Enviar el código y levantar los servicios
+        run: |
+          git archive --format=tar HEAD | ssh -i ~/.ssh/despliegue "$DEPLOY_USER@$DEPLOY_HOST" \
+            'rm -rf ~/avanta/app && mkdir -p ~/avanta/app && tar -xf - -C ~/avanta/app && bash ~/avanta/app/scripts/desplegar.sh'
+      - name: Comprobar /health por HTTPS
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "https://$API_DOMINIO/health"

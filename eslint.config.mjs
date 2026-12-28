@@ -6,13 +6,21 @@ const domainImportRule = {
     type: 'problem',
     docs: { description: 'El dominio solo puede importar TypeScript local.' },
     schema: [],
-    messages: { external: 'El dominio no puede importar dependencias externas.' },
+    messages: {
+      external: 'El dominio no puede importar dependencias externas.',
+      capaExterna: 'El dominio no puede depender de aplicación ni de infraestructura.',
+    },
   },
   create(context) {
     const check = (node) => {
       const source = node.source?.value;
       if (typeof source === 'string' && !source.startsWith('.')) {
         context.report({ node, messageId: 'external' });
+      } else if (
+        typeof source === 'string' &&
+        /\/(?:aplicacion|application|infraestructura|infrastructure)(?:\/|$)/.test(source)
+      ) {
+        context.report({ node, messageId: 'capaExterna' });
       }
     };
 
@@ -34,7 +42,7 @@ const applicationLayerRule = {
   create(context) {
     const check = (node) => {
       const source = node.source?.value;
-      if (typeof source === 'string' && source.includes('infraestructura')) {
+      if (typeof source === 'string' && /(?:^|\/)(?:infraestructura|infrastructure)(?:\/|$)/.test(source)) {
         context.report({ node, messageId: 'infrastructure' });
       }
     };
@@ -68,13 +76,26 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/modulos/*/dominio/**/*.ts'],
+    files: ['src/modulos/*/{dominio,domain}/**/*.ts'],
     plugins: { avanta: architecturePlugin },
     rules: { 'avanta/dominio-puro': 'error' },
   },
   {
-    files: ['src/modulos/*/aplicacion/**/*.ts'],
+    files: ['src/modulos/*/{aplicacion,application}/**/*.ts'],
     plugins: { avanta: architecturePlugin },
-    rules: { 'avanta/aplicacion-sin-infraestructura': 'error' },
+    rules: {
+      'avanta/aplicacion-sin-infraestructura': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?:(?:@[^/]+/)?avanta-contracts|drizzle-[^/]+|ioredis|redis|@redis)(?:/|$)',
+              message: 'Mantén los contratos y el acceso a datos en infraestructura.',
+            },
+          ],
+        },
+      ],
+    },
   },
 );

@@ -1,0 +1,56 @@
+openapi: 3.0.0
+paths:
+  /health:
+    get:
+      operationId: SaludController_consultar
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Salud
+  /accounts:
+    post:
+      operationId: AccountsController_register
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterAccountDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Accounts
+info:
+  title: Avanta API del producto
+  description: ""
+  version: 1.0.0
+  contact: {}
+tags: []
+servers: []
+components:
+  schemas:
+    RegisterAccountDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+      required:
+        - name
+        - email
+        - password
+      additionalProperties: false

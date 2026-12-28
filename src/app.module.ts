@@ -3,6 +3,7 @@ import { DbModule } from './compartido/db/db.module';
 import { ConfigModule } from './compartido/config/config.module';
 import { LoggingModule } from './compartido/logging/logging.module';
 import { RedisModule } from './compartido/redis/redis.module';
+import { SaludController } from './compartido/http/salud/salud.controller';
 import { BusquedaModule } from './modulos/busqueda/busqueda.module';
 import { AccountsModule } from './modulos/accounts/accounts.module';
 import { FichaModule } from './modulos/ficha/ficha.module';
@@ -21,5 +22,6 @@ import { SolicitudesModule } from './modulos/solicitudes/solicitudes.module';
     SeguimientoModule,
     SolicitudesModule,
   ],
+  controllers: [SaludController],
 })
 export class AppModule {}

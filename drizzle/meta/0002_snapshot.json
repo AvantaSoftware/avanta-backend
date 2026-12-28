@@ -1,0 +1,1189 @@
+{
+  "id": "2ab7efb5-b2e0-43a4-a47e-7cdf97eb1ce3",
+  "prevId": "6715e314-ff9e-4d8f-9e12-fc782bac87e6",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "producto.alerta_emitida": {
+      "name": "alerta_emitida",
+      "schema": "producto",
+      "columns": {
+        "ficha_id": {
+          "name": "ficha_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regla_codigo": {
+          "name": "regla_codigo",
+          "type": "char(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(13)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valor_observado": {
+          "name": "valor_observado",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "alerta_emitida_ficha_id_fkey": {
+          "name": "alerta_emitida_ficha_id_fkey",
+          "tableFrom": "alerta_emitida",
+          "columnsFrom": [
+            "ficha_id"
+          ],
+          "tableTo": "ficha_emitida",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "alerta_emitida_regla_codigo_fkey": {
+          "name": "alerta_emitida_regla_codigo_fkey",
+          "tableFrom": "alerta_emitida",
+          "columnsFrom": [
+            "regla_codigo"
+          ],
+          "tableTo": "regla_alerta",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "codigo"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "alerta_emitida_pkey": {
+          "name": "alerta_emitida_pkey",
+          "columns": [
+            "ficha_id",
+            "regla_codigo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "alerta_emitida_estado_check": {
+          "name": "alerta_emitida_estado_check",
+          "value": "(estado)::text = ANY ((ARRAY['activa'::character varying, 'inactiva'::character varying, 'no_calculable'::character varying])::text[])"
+        },
+        "alerta_emitida_check": {
+          "name": "alerta_emitida_check",
+          "value": "((estado)::text <> 'no_calculable'::text) OR (valor_observado IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.banda_riesgo": {
+      "name": "banda_riesgo",
+      "schema": "producto",
+      "columns": {
+        "version_id": {
+          "name": "version_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prob_min": {
+          "name": "prob_min",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "banda_riesgo_version_id_fkey": {
+          "name": "banda_riesgo_version_id_fkey",
+          "tableFrom": "banda_riesgo",
+          "columnsFrom": [
+            "version_id"
+          ],
+          "tableTo": "version_reglas",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "banda_riesgo_pkey": {
+          "name": "banda_riesgo_pkey",
+          "columns": [
+            "version_id",
+            "codigo"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "banda_riesgo_version_id_prob_min_key": {
+          "name": "banda_riesgo_version_id_prob_min_key",
+          "columns": [
+            "version_id",
+            "prob_min"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "banda_riesgo_codigo_check": {
+          "name": "banda_riesgo_codigo_check",
+          "value": "(codigo)::text = ANY ((ARRAY['bajo'::character varying, 'medio'::character varying, 'alto'::character varying])::text[])"
+        },
+        "banda_riesgo_prob_min_check": {
+          "name": "banda_riesgo_prob_min_check",
+          "value": "(prob_min >= (0)::numeric) AND (prob_min <= (1)::numeric)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.contrato_seguido": {
+      "name": "contrato_seguido",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nota": {
+          "name": "nota",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "contrato_seguido_usuario_id_fkey": {
+          "name": "contrato_seguido_usuario_id_fkey",
+          "tableFrom": "contrato_seguido",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "tableTo": "usuario",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "contrato_seguido_usuario_id_contrato_id_key": {
+          "name": "contrato_seguido_usuario_id_contrato_id_key",
+          "columns": [
+            "usuario_id",
+            "contrato_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "producto.estado_solicitud": {
+      "name": "estado_solicitud",
+      "schema": "producto",
+      "columns": {
+        "codigo": {
+          "name": "codigo",
+          "type": "varchar(20)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "es_final": {
+          "name": "es_final",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "producto.ficha_emitida": {
+      "name": "ficha_emitida",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_publicacion": {
+          "name": "version_publicacion",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_modelo": {
+          "name": "version_modelo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_reglas_id": {
+          "name": "version_reglas_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "probabilidad": {
+          "name": "probabilidad",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confianza": {
+          "name": "confianza",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contenido": {
+          "name": "contenido",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contenido_sha256": {
+          "name": "contenido_sha256",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emitida_en": {
+          "name": "emitida_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ficha_emitida_usuario_id_fkey": {
+          "name": "ficha_emitida_usuario_id_fkey",
+          "tableFrom": "ficha_emitida",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "tableTo": "usuario",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ficha_emitida_version_reglas_id_fkey": {
+          "name": "ficha_emitida_version_reglas_id_fkey",
+          "tableFrom": "ficha_emitida",
+          "columnsFrom": [
+            "version_reglas_id"
+          ],
+          "tableTo": "version_reglas",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ficha_emitida_probabilidad_check": {
+          "name": "ficha_emitida_probabilidad_check",
+          "value": "(probabilidad >= (0)::numeric) AND (probabilidad <= (1)::numeric)"
+        },
+        "ficha_emitida_confianza_check": {
+          "name": "ficha_emitida_confianza_check",
+          "value": "(confianza)::text = ANY ((ARRAY['alta'::character varying, 'media'::character varying, 'baja'::character varying])::text[])"
+        },
+        "ficha_emitida_contenido_sha256_check": {
+          "name": "ficha_emitida_contenido_sha256_check",
+          "value": "contenido_sha256 ~ '^[0-9a-f]{64}$'::text"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.organizacion": {
+      "name": "organizacion",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nit": {
+          "name": "nit",
+          "type": "char(9)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "activa": {
+          "name": "activa",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "organizacion_nit_key": {
+          "name": "organizacion_nit_key",
+          "columns": [
+            "nit"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "organizacion_nit_check": {
+          "name": "organizacion_nit_check",
+          "value": "nit ~ '^[0-9]{9}$'::text"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.regla_alerta": {
+      "name": "regla_alerta",
+      "schema": "producto",
+      "columns": {
+        "codigo": {
+          "name": "codigo",
+          "type": "char(5)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calculable_mvp": {
+          "name": "calculable_mvp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "producto.rol": {
+      "name": "rol",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "rol_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "32767",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "producto",
+            "type": "always"
+          }
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rol_codigo_key": {
+          "name": "rol_codigo_key",
+          "columns": [
+            "codigo"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "producto.salario_minimo": {
+      "name": "salario_minimo",
+      "schema": "producto",
+      "columns": {
+        "anio": {
+          "name": "anio",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "valor": {
+          "name": "valor",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decreto": {
+          "name": "decreto",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "salario_minimo_valor_check": {
+          "name": "salario_minimo_valor_check",
+          "value": "valor > (0)::numeric"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.sesion": {
+      "name": "sesion",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_sha256": {
+          "name": "token_sha256",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creada_en": {
+          "name": "creada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expira_en": {
+          "name": "expira_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revocada_en": {
+          "name": "revocada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reemplazada_por": {
+          "name": "reemplazada_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agente": {
+          "name": "agente",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sesion_usuario_id_fkey": {
+          "name": "sesion_usuario_id_fkey",
+          "tableFrom": "sesion",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "tableTo": "usuario",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "sesion_reemplazada_por_fkey": {
+          "name": "sesion_reemplazada_por_fkey",
+          "tableFrom": "sesion",
+          "columnsFrom": [
+            "reemplazada_por"
+          ],
+          "tableTo": "sesion",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sesion_token_sha256_key": {
+          "name": "sesion_token_sha256_key",
+          "columns": [
+            "token_sha256"
+          ],
+          "nullsNotDistinct": false
+        },
+        "sesion_reemplazada_por_key": {
+          "name": "sesion_reemplazada_por_key",
+          "columns": [
+            "reemplazada_por"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sesion_token_sha256_check": {
+          "name": "sesion_token_sha256_check",
+          "value": "token_sha256 ~ '^[0-9a-f]{64}$'::text"
+        },
+        "sesion_check": {
+          "name": "sesion_check",
+          "value": "expira_en > creada_en"
+        },
+        "sesion_check1": {
+          "name": "sesion_check1",
+          "value": "reemplazada_por <> id"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.solicitud_analisis": {
+      "name": "solicitud_analisis",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado_codigo": {
+          "name": "estado_codigo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'recibida'"
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "solicitud_analisis_usuario_id_fkey": {
+          "name": "solicitud_analisis_usuario_id_fkey",
+          "tableFrom": "solicitud_analisis",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "tableTo": "usuario",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "solicitud_analisis_estado_codigo_fkey": {
+          "name": "solicitud_analisis_estado_codigo_fkey",
+          "tableFrom": "solicitud_analisis",
+          "columnsFrom": [
+            "estado_codigo"
+          ],
+          "tableTo": "estado_solicitud",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "codigo"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "producto.umbral_regla": {
+      "name": "umbral_regla",
+      "schema": "producto",
+      "columns": {
+        "version_id": {
+          "name": "version_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regla_codigo": {
+          "name": "regla_codigo",
+          "type": "char(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parametro": {
+          "name": "parametro",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valor": {
+          "name": "valor",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unidad": {
+          "name": "unidad",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "umbral_regla_version_id_fkey": {
+          "name": "umbral_regla_version_id_fkey",
+          "tableFrom": "umbral_regla",
+          "columnsFrom": [
+            "version_id"
+          ],
+          "tableTo": "version_reglas",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "umbral_regla_regla_codigo_fkey": {
+          "name": "umbral_regla_regla_codigo_fkey",
+          "tableFrom": "umbral_regla",
+          "columnsFrom": [
+            "regla_codigo"
+          ],
+          "tableTo": "regla_alerta",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "codigo"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "umbral_regla_pkey": {
+          "name": "umbral_regla_pkey",
+          "columns": [
+            "version_id",
+            "regla_codigo",
+            "parametro"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "umbral_regla_unidad_check": {
+          "name": "umbral_regla_unidad_check",
+          "value": "(unidad)::text = ANY ((ARRAY['proporcion'::character varying, 'dias'::character varying, 'puntos'::character varying])::text[])"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.usuario": {
+      "name": "usuario",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rol_id": {
+          "name": "rol_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "activo": {
+          "name": "activo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "ultimo_acceso_en": {
+          "name": "ultimo_acceso_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "usuario_organizacion_id_fkey": {
+          "name": "usuario_organizacion_id_fkey",
+          "tableFrom": "usuario",
+          "columnsFrom": [
+            "organizacion_id"
+          ],
+          "tableTo": "organizacion",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "usuario_rol_id_fkey": {
+          "name": "usuario_rol_id_fkey",
+          "tableFrom": "usuario",
+          "columnsFrom": [
+            "rol_id"
+          ],
+          "tableTo": "rol",
+          "schemaTo": "producto",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "usuario_email_key": {
+          "name": "usuario_email_key",
+          "columns": [
+            "email"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "usuario_email_check": {
+          "name": "usuario_email_check",
+          "value": "(email)::text = lower((email)::text)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "producto.version_reglas": {
+      "name": "version_reglas",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "version_reglas_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "32767",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "producto",
+            "type": "always"
+          }
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vigente_desde": {
+          "name": "vigente_desde",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "version_reglas_nombre_key": {
+          "name": "version_reglas_nombre_key",
+          "columns": [
+            "nombre"
+          ],
+          "nullsNotDistinct": false
+        },
+        "version_reglas_vigente_desde_key": {
+          "name": "version_reglas_vigente_desde_key",
+          "columns": [
+            "vigente_desde"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "producto": "producto"
+  },
+  "views": {
+    "producto.v_ficha_emitida": {
+      "name": "v_ficha_emitida",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_publicacion": {
+          "name": "version_publicacion",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_modelo": {
+          "name": "version_modelo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_reglas_id": {
+          "name": "version_reglas_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "probabilidad": {
+          "name": "probabilidad",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confianza": {
+          "name": "confianza",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contenido": {
+          "name": "contenido",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contenido_sha256": {
+          "name": "contenido_sha256",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "emitida_en": {
+          "name": "emitida_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banda": {
+          "name": "banda",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "materialized": false,
+      "isExisting": true
+    },
+    "producto.v_version_reglas_vigente": {
+      "name": "v_version_reglas_vigente",
+      "schema": "producto",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vigente_desde": {
+          "name": "vigente_desde",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "materialized": false,
+      "isExisting": true
+    }
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

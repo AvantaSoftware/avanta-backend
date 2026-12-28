@@ -4,7 +4,8 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: ${DATABASE_URL_CONTAINER:-postgresql://avanta_app:change-me@postgres:5432/avanta}
+      DATABASE_URL: ${DATABASE_URL_CONTAINER:-postgresql://backend_app:local-product-only@postgres:5432/avanta_product}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET con al menos 32 caracteres}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       REDIS_URL: redis://redis:6379
@@ -13,22 +14,46 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migraciones:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${PORT:-3000}:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  migraciones:
+    build: .
+    command: ["bun", "dist/compartido/db/migrar.js"]
+    environment:
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL_CONTAINER:-postgresql://product_migrator:local-migrator-only@postgres:5432/avanta_product}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_BOOTSTRAP_USER:-avanta_bootstrap}
       POSTGRES_PASSWORD: ${POSTGRES_BOOTSTRAP_PASSWORD:-local-only-change-this}
-      POSTGRES_DB: ${POSTGRES_DB:-avanta}
+      POSTGRES_DB: avanta_product
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-local-product-only}
+      POSTGRES_MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:-local-migrator-only}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
     ports:
       - "127.0.0.1:5432:5432"
+    volumes:
+      - product_data:/var/lib/postgresql/data
+      - ./product:/opt/avanta-product:ro
+      - ./product/init_local.sql:/docker-entrypoint-initdb.d/010-product.sql:ro
 
   redis:
     image: redis:7-alpine
@@ -39,3 +64,6 @@ services:
       retries: 10
     ports:
       - "127.0.0.1:6379:6379"
+
+volumes:
+  product_data:
